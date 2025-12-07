@@ -1,0 +1,166 @@
+# API Contract: Interactive Features for Embodied Intelligence Book
+
+## Base URL
+```
+https://api.embodied-intelligence-book.com/v1
+```
+
+## Authentication
+All endpoints require an API key in the header:
+```
+Authorization: Bearer {API_KEY}
+```
+
+## Endpoints
+
+### 1. RAG Chatbot API
+
+#### POST /chat/query
+Submit a query to the Retrieval-Augmented Generation chatbot for answers related to book content.
+
+**Request:**
+```json
+{
+  "query": "string, the user's question about the book content",
+  "context": {
+    "moduleId": "string, optional, current module ID for contextual answers",
+    "userId": "string, optional, user ID for personalization"
+  }
+}
+```
+
+**Response:**
+```json
+{
+  "response": "string, the AI-generated response to the query",
+  "sources": ["string"], "array of content sources used to generate the response",
+  "confidence": "number, confidence score between 0-1"
+}
+```
+
+**Example Request:**
+```json
+{
+  "query": "Explain how ROS 2 differs from ROS 1?",
+  "context": {
+    "moduleId": "module-1-ros2",
+    "userId": "user-12345"
+  }
+}
+```
+
+**Example Response:**
+```json
+{
+  "response": "ROS 2 differs from ROS 1 in several key aspects: 1) DDS-based middleware for improved communication reliability, 2) Quality of Service (QoS) settings for various network conditions, 3) Improved security features, and 4) Better support for cross-platform development...",
+  "sources": ["module-1-ros2-intro.md", "comparisons/ros2-vs-ros1.md"],
+  "confidence": 0.92
+}
+```
+
+### 2. Content Personalization API
+
+#### GET /content/personalize
+Get personalized content based on user profile and preferences.
+
+**Request:**
+```json
+{
+  "contentId": "string, ID of the content to personalize",
+  "userProfile": {
+    "experienceLevel": "enum, beginner|intermediate|advanced",
+    "hardwareAccess": "enum, none|limited|full",
+    "preferredLanguage": "string, language code (e.g., en, ur)"
+  }
+}
+```
+
+**Response:**
+```json
+{
+  "personalizedContent": "string, the modified content based on user profile",
+  "adjustments": {
+    "complexity": "string, description of complexity adjustments made",
+    "examples": "string, description of examples adjustments made",
+    "exercises": "string, description of exercise adjustments made"
+  }
+}
+```
+
+**Example Request:**
+```json
+{
+  "contentId": "module-2-simulation",
+  "userProfile": {
+    "experienceLevel": "beginner",
+    "hardwareAccess": "limited",
+    "preferredLanguage": "en"
+  }
+}
+```
+
+**Example Response:**
+```json
+{
+  "personalizedContent": "# Simulation in Robotics - Simplified\n\nRobots can be simulated virtually before being built physically. This approach saves time and resources...",
+  "adjustments": {
+    "complexity": "Simplified explanations with fewer technical details",
+    "examples": "Focused on Gazebo simulation instead of advanced platforms",
+    "exercises": "Simulation-based exercises due to limited hardware access"
+  }
+}
+```
+
+### 3. Progress Tracking API
+
+#### POST /progress/track
+Track user's progress through the book content.
+
+**Request:**
+```json
+{
+  "userId": "string, unique identifier for the user",
+  "moduleId": "string, module in which progress is made",
+  "progressData": {
+    "completedSections": ["string"], "array of completed section IDs",
+    "timeSpent": "integer, time spent in seconds",
+    "assessmentScores": {
+      "assessmentId": "number, score achieved"
+    }
+  }
+}
+```
+
+**Response:**
+```json
+{
+  "status": "string, success|error",
+  "message": "string, human-readable status message",
+  "nextRecommendation": "string, optional recommended next module or section"
+}
+```
+
+### 4. Language Translation API
+
+#### GET /content/translate
+Translate content between supported languages.
+
+**Request:**
+```json
+{
+  "contentId": "string, ID of content to translate",
+  "sourceLanguage": "string, source language code",
+  "targetLanguage": "string, target language code"
+}
+```
+
+**Response:**
+```json
+{
+  "translatedContent": "string, the translated content",
+  "translationQuality": "number, quality score between 0-1",
+  "technicalTerms": {
+    "preserved": ["string"], "array of technical terms that were preserved in original language"
+  }
+}
+```
